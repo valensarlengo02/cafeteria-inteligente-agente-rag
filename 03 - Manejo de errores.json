@@ -1,0 +1,205 @@
+{
+  "name": "03 - Manejo de errores.",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3f306819-32a0-4e3c-980e-28ead0763184",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e0110ae-2d08-4435-aa1b-6b57baae4e3a",
+              "name": "fecha",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "6a225791-ee1b-4f4f-b8cf-16835b19e2f5",
+              "name": "=workflow",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "43070ba3-be19-4294-a640-8077459a40db",
+              "name": "=error",
+              "value": "={{ $json.execution.error.message }}",
+              "type": "string"
+            },
+            {
+              "id": "3d69f52b-9df1-4f54-97a0-e8f0964f7086",
+              "name": "=nodo",
+              "value": "={{ $json.execution.lastNodeExecuted }}",
+              "type": "string"
+            },
+            {
+              "id": "62feecd5-0448-4910-8fc6-e7b1457bd13f",
+              "name": "estado",
+              "value": "error",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "fdc7eb21-be6b-42f7-80f0-7bb7bc0d45a7",
+      "name": "Preparar notificación de error."
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1laxKAnrAIp2xV-ViUiiIk9iFZQR7aGNBIGZ4EfqNHN8",
+          "mode": "list",
+          "cachedResultName": "Base de conocimientos - Cafetería",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1laxKAnrAIp2xV-ViUiiIk9iFZQR7aGNBIGZ4EfqNHN8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 395600986,
+          "mode": "list",
+          "cachedResultName": "Registro_errores",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1laxKAnrAIp2xV-ViUiiIk9iFZQR7aGNBIGZ4EfqNHN8/edit#gid=395600986"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id ": "={{ 'ERR-' + $now.toMillis() }}",
+            "fecha": "={{ $json.fecha }}",
+            "workflow": "={{ $json.workflow }}",
+            "nodo": "={{ $json.nodo }}",
+            "error": "={{ $json.error }}",
+            "estado": "={{ $json.estado }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id ",
+              "displayName": "id ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nodo",
+              "displayName": "nodo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e23eed9f-b5d2-4f05-b918-9336b66fed55",
+      "name": "Registrar error.",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PdTgguKf1N5dgvHo",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Preparar notificación de error.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar notificación de error.": {
+      "main": [
+        [
+          {
+            "node": "Registrar error.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2f3dfcb7-69d9-406b-9594-345073900bda",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2548121497d58cae350cfb86326b7e56771a82240fa0687157e5f473ebb6ab7b"
+  },
+  "nodeGroups": [],
+  "id": "m5seMqo4fp51PCcy",
+  "tags": []
+}

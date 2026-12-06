@@ -1,0 +1,247 @@
+{
+  "name": "01 - Ingesta y actualización de conocimientos",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "cafeteria_knowledge",
+          "mode": "list",
+          "cachedResultName": "cafeteria_knowledge"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        400,
+        0
+      ],
+      "id": "9d16368c-2594-4097-8111-8638cb9b9ab1",
+      "name": "Qdrant Vector Store",
+      "credentials": {
+        "qdrantApi": {
+          "id": "sTPnZWBTjxs25APR",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ad54d083-8fde-4e6c-9887-e0f5d4c7ed8b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e7ee69f-a9d8-4c63-8c24-f860ffc5448c",
+              "name": "contenido",
+              "value": "INFORMACIÓN OPERATIVA DE LA CAFETERÍA  La cafetería tiene un horario general de atención de 08:00 a 20:00.  El servicio de brunch funciona de 08:30 a 19:30.  El servicio de almuerzo funciona de 12:30 a 14:30.  No se reciben pedidos de almuerzo antes de las 12:30.  La información sobre precios, ingredientes y alérgenos debe consultarse en las fuentes oficiales de la cafetería. Si no está confirmada, el asistente no debe inventarla y debe derivar la consulta al personal.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ff756909-8666-41e8-96ef-16804bde0538",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $('Edit Fields').item.json.contenido }}",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        208
+      ],
+      "id": "9bdfde12-293c-4761-86da-9bbe5cba1f8b",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        544,
+        368
+      ],
+      "id": "238b102a-bd37-4e61-ae9e-e2ea48594c3b",
+      "name": "Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        400,
+        192
+      ],
+      "id": "a9acb0cb-6c06-4c54-aa13-a6bd15cfe25c",
+      "name": "Embeddings Ollama",
+      "credentials": {
+        "ollamaApi": {
+          "id": "rwxn2qIO6RwaXiuX",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "load",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "cafeteria_knowledge",
+          "mode": "list",
+          "cachedResultName": "cafeteria_knowledge"
+        },
+        "prompt": "¿A qué hora comienza el servicio de almuerzo?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "cff58cb2-4948-44b5-9b34-85fd4ea5a1c5",
+      "name": "Qdrant Vector Store1",
+      "credentials": {
+        "qdrantApi": {
+          "id": "sTPnZWBTjxs25APR",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        880,
+        240
+      ],
+      "id": "f3d8369a-a40a-4db9-bedf-20be1fa8ef39",
+      "name": "Embeddings Ollama1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "rwxn2qIO6RwaXiuX",
+          "name": "Ollama account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store": {
+      "main": [
+        []
+      ]
+    },
+    "Embeddings Ollama1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9d882428-329f-4c14-bc60-8b47071a0669",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2548121497d58cae350cfb86326b7e56771a82240fa0687157e5f473ebb6ab7b"
+  },
+  "nodeGroups": [],
+  "id": "ZSdZyxisGdrQCnxP",
+  "tags": []
+}
